@@ -1,4 +1,10 @@
 [[news]]
+date = "2026-12-11"
+content = "Gave a talk titled **Uplink Sensing Techniques for Integrated Sensing and Communication** at the 12th Huawei Antenna Technology Forum."
+image = "/news/huawei-antenna-forum-2026.jpg"
+image_alt = "Haotian Liu presenting uplink sensing techniques at the 12th Huawei Antenna Technology Forum"
+
+[[news]]
 date = "2026-11-24"
 content = "Our IEEE Transactions on Mobile Computing paper **WCTNet-ISAC: A Two-Stage Scheme With CSI Enhancement and High-Precision Synchronization for Uplink ISAC Signal Processing** was featured by the WeChat public account [PHY Insight](https://mp.weixin.qq.com/s?__biz=Mzk5MDU0NzkwNw==&mid=2247484898&idx=1&sn=d13935175069bf52aba1c6f071cb024a)."
 

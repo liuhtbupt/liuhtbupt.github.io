@@ -1,4 +1,10 @@
 [[news]]
+date = "2026-12-11"
+content = "参加第十二届华为天线技术论坛，并作题为**《通感一体化上行感知技术》**的报告。"
+image = "/news/huawei-antenna-forum-2026.jpg"
+image_alt = "刘浩田在第十二届华为天线技术论坛作《通感一体化上行感知技术》报告"
+
+[[news]]
 date = "2026-11-24"
 content = "我们的 IEEE TMC 论文 **WCTNet-ISAC: A Two-Stage Scheme With CSI Enhancement and High-Precision Synchronization for Uplink ISAC Signal Processing** 获微信公众号 [PHY Insight](https://mp.weixin.qq.com/s?__biz=Mzk5MDU0NzkwNw==&mid=2247484898&idx=1&sn=d13935175069bf52aba1c6f071cb024a) 专题报道。"
 
