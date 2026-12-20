@@ -17,6 +17,7 @@ interface SectionConfig {
   type: 'markdown' | 'publications' | 'list';
   title?: string;
   source?: string;
+  summary?: string;
   filter?: string;
   limit?: number;
   content?: string;
@@ -36,6 +37,7 @@ export interface HomePageLocaleData {
   features: SiteConfig['features'];
   enableOnePageMode?: boolean;
   researchInterests?: string[];
+  stats: { total: number; transactions: number; popular: number; grantedPatents?: number };
   pagesToShow: PageData[];
 }
 
@@ -54,20 +56,20 @@ export default function HomePageClient({ dataByLocale, defaultLocale }: HomePage
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-background min-h-screen">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        <div className="lg:col-span-1">
+    <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 lg:py-10">
+      <div className="grid gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-14">
+        <aside className="min-w-0">
           <Profile
             author={data.author}
             social={data.social}
             features={data.features}
             researchInterests={data.researchInterests}
           />
-        </div>
+        </aside>
 
-        <div className="lg:col-span-2 space-y-8">
+        <div className="min-w-0 space-y-10">
           {data.pagesToShow.map((page) => (
-            <section key={page.id} id={page.id} className="scroll-mt-24 space-y-8">
+            <section key={page.id} id={page.id} className="scroll-mt-24 space-y-6 sm:space-y-9">
               {page.type === 'about' && page.sections.map((section: SectionConfig) => {
                 switch (section.type) {
                   case 'markdown':
@@ -75,6 +77,8 @@ export default function HomePageClient({ dataByLocale, defaultLocale }: HomePage
                       <About
                         key={section.id}
                         content={section.content || ''}
+                        summary={section.summary}
+                        stats={data.stats}
                         title={section.title}
                       />
                     );
@@ -92,6 +96,7 @@ export default function HomePageClient({ dataByLocale, defaultLocale }: HomePage
                       <News
                         key={section.id}
                         items={section.items || []}
+                        limit={section.limit}
                         title={section.title}
                       />
                     );

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="title">
+  <title id="title">Schematic of camera-based prediction of a blocked factory radio link and robust MCS selection</title>
+  <rect width="400" height="300" fill="#f5f9fd"/>
+  <path d="M0 145H400V224H0Z" fill="#e1edf6"/>
+  <path d="M0 173h400M0 207h400M118 145l-52 79m134-79v79m82-79 52 79" stroke="#c7dbe9" stroke-width="2"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 34H32V55" fill="none" stroke="#163b62" stroke-width="8"/>
+    <path d="M87 65 299 103 121 211Z" fill="#41b5b3" opacity=".16"/>
+    <path d="m87 65 212 38M87 65l34 146" stroke="#349c99" stroke-width="2" stroke-dasharray="7 6"/>
+    <g transform="translate(60 52) rotate(25)" stroke="#163b62" stroke-width="4">
+      <path d="m20-8 17-6v28L20 8Z" fill="#297c8a"/>
+      <rect x="-34" y="-18" width="56" height="36" rx="6" fill="white"/>
+      <path d="M-38-18h65" stroke-width="7"/>
+      <circle cx="-21" r="4" fill="#148982" stroke="none"/>
+    </g>
+    <g stroke="#214c74" stroke-width="5" fill="none">
+      <path d="M342 56 316 150h52L342 56ZM326 117l32-1-23-27h14l-20 27 38 34m-49 0 36-33"/>
+      <path d="M325 36q-16 15 0 31m34-31q16 15 0 31m-45-43q-27 27 0 54m56-54q27 27 0 54" stroke="#267eac"/>
+      <circle cx="342" cy="51" r="7" fill="#267eac"/>
+    </g>
+    <path d="M334 57 89 165" stroke="#c47616" stroke-width="4" stroke-dasharray="9 8"/>
+    <g fill="#193d60" stroke="#193d60" stroke-width="4">
+      <path d="M34 179h89v14H34Z" fill="#2aa6a0"/>
+      <path d="M40 178v-15h65l12 15Z" fill="white"/>
+      <path d="M49 162v-26h40v26Z" fill="#93c9d0"/>
+      <circle cx="52" cy="195" r="8"/><circle cx="105" cy="195" r="8"/>
+      <path d="M164 169v-40h48l12-41h34l14 41h12v40Z" fill="#f7b447"/>
+      <path d="M222 130l9-33h20l11 33Z" fill="#fff"/>
+      <path d="M291 85v85h32" fill="none" stroke-width="7"/>
+      <circle cx="188" cy="172" r="14"/><circle cx="263" cy="172" r="14"/>
+      <path d="M174 140h19m-19 10h19"/>
+    </g>
+    <path d="m186 100 21 21m0-21-21 21" stroke="#b54e37" stroke-width="7"/>
+    <path d="M108 98q-13 15-2 32m14-26q-7 9-2 19" fill="none" stroke="#267eac" stroke-width="4"/>
+  </g>
+  <rect y="224" width="400" height="76" fill="#fff"/>
+  <g fill="#163b62" font-family="Arial,sans-serif" font-weight="bold" font-size="24" text-anchor="middle">
+    <text x="49" y="270">RGB</text><text x="200" y="270">CNN–LSTM</text><text x="351" y="270">MCS</text>
+  </g>
+  <path d="M89 262h30m-9-9 9 9-9 9m171-9h30m-9-9 9 9-9 9" fill="none" stroke="#148982" stroke-width="4" stroke-linejoin="round"/>
+</svg>

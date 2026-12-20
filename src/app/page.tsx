@@ -1,4 +1,5 @@
 import { getConfig } from '@/lib/config';
+import type { NewsItem } from '@/components/home/News';
 import { getMarkdownContent, getBibtexContent, getTomlContent, getPageConfig } from '@/lib/content';
 import { parseBibTeX } from '@/lib/bibtexParser';
 import HomePageClient, { type HomePageLocaleData } from '@/components/home/HomePageClient';
@@ -11,16 +12,12 @@ interface SectionConfig {
   type: 'markdown' | 'publications' | 'list';
   title?: string;
   source?: string;
+  summary?: string;
   filter?: string;
   limit?: number;
   content?: string;
   publications?: Publication[];
   items?: NewsItem[];
-}
-
-interface NewsItem {
-  date: string;
-  content: string;
 }
 
 type PageData =
@@ -29,7 +26,7 @@ type PageData =
   | { type: 'text'; id: string; config: TextPageConfig; content: string }
   | { type: 'card'; id: string; config: CardPageConfig };
 
-function processSections(sections: SectionConfig[], locale?: string): SectionConfig[] {
+function processSections(sections: SectionConfig[], allPubs: Publication[], locale?: string): SectionConfig[] {
   return sections.map((section: SectionConfig) => {
     switch (section.type) {
       case 'markdown':
@@ -38,8 +35,6 @@ function processSections(sections: SectionConfig[], locale?: string): SectionCon
           content: section.source ? getMarkdownContent(section.source, locale) : '',
         };
       case 'publications': {
-        const bibtex = getBibtexContent('publications.bib', locale);
-        const allPubs = parseBibTeX(bibtex, locale);
         const filteredPubs = section.filter === 'selected'
           ? allPubs
               .filter((p) => p.selected)
@@ -54,7 +49,7 @@ function processSections(sections: SectionConfig[], locale?: string): SectionCon
         const newsData = section.source ? getTomlContent<{ news: NewsItem[] }>(section.source, locale) : null;
         return {
           ...section,
-          items: newsData?.news || [],
+          items: [...(newsData?.news || [])].sort((a, b) => b.date.localeCompare(a.date)),
         };
       }
       default:
@@ -68,6 +63,8 @@ function loadPageDataForLocale(locale: string | undefined): HomePageLocaleData {
   const enableOnePageMode = localeConfig.features.enable_one_page_mode;
 
   const aboutConfig = getPageConfig<{ profile?: { research_interests?: string[] }; sections?: SectionConfig[] }>('about', locale);
+  const grantedPatents = getPageConfig<{ profile?: { granted_patents?: number } }>('about')?.profile?.granted_patents;
+  const papers = parseBibTeX(getBibtexContent('publications.bib', locale), locale);
   const researchInterests = aboutConfig?.profile?.research_interests;
 
   let pagesToShow: PageData[] = [];
@@ -85,7 +82,7 @@ function loadPageDataForLocale(locale: string | undefined): HomePageLocaleData {
           return {
             type: 'about',
             id: item.target,
-            sections: processSections((rawConfig as { sections: SectionConfig[] }).sections || [], locale),
+            sections: processSections((rawConfig as { sections: SectionConfig[] }).sections || [], papers, locale),
           } as PageData;
         }
 
@@ -125,7 +122,7 @@ function loadPageDataForLocale(locale: string | undefined): HomePageLocaleData {
     pagesToShow = [{
       type: 'about',
       id: 'about',
-      sections: processSections(aboutConfig.sections || [], locale),
+      sections: processSections(aboutConfig.sections || [], papers, locale),
     }];
   }
 
@@ -135,6 +132,12 @@ function loadPageDataForLocale(locale: string | undefined): HomePageLocaleData {
     features: localeConfig.features,
     enableOnePageMode,
     researchInterests,
+    stats: {
+      total: papers.length,
+      transactions: papers.filter(p => p.journal?.startsWith('IEEE Transactions on ')).length,
+      popular: papers.filter(p => p.badges?.some(b => /^popular\b/i.test(b))).length,
+      grantedPatents,
+    },
     pagesToShow,
   };
 }

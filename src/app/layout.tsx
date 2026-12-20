@@ -8,6 +8,7 @@ import { LocaleProvider } from '@/components/ui/LocaleProvider';
 import { getConfig } from '@/lib/config';
 import { getRuntimeI18nConfig } from '@/lib/i18n/config';
 import type { SiteConfig } from '@/lib/config';
+import scholar from '../../content/scholar.json';
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = getConfig();
@@ -104,7 +105,12 @@ function buildLocalizedConfigMaps(
     const localizedConfig = getConfig(locale);
     navigationByLocale[locale] = localizedConfig.navigation;
     siteTitleByLocale[locale] = localizedConfig.site.title;
-    lastUpdatedByLocale[locale] = localizedConfig.site.last_updated;
+    const date = new Date(scholar.updated + 'T00:00:00Z');
+    const configured = localizedConfig.site.last_updated;
+    const manualDate = configured?.replace(/年|月/g, '/').replace('日', '');
+    lastUpdatedByLocale[locale] = manualDate && Date.parse(manualDate) > date.getTime()
+      ? configured
+      : date.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
   }
 
   return {
@@ -171,7 +177,7 @@ export default function RootLayout({
               itemsByLocale={navigationByLocale}
               siteTitleByLocale={siteTitleByLocale}
             />
-            <main className="min-h-screen pt-16 lg:pt-20">
+            <main className="min-h-screen pt-16">
               {children}
             </main>
             <Footer

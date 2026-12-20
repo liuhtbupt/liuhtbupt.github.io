@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="title">
+  <title id="title">Schematic of beam hopping across satellite layers and power allocation to ground cells</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#f5f9fd"/><stop offset="1" stop-color="#e3f0fb"/>
+    </linearGradient>
+    <g id="sat" stroke="#163b62" stroke-linejoin="round" stroke-width="3">
+      <path d="M-55 0H55" stroke-width="6"/>
+      <path fill="#356da2" d="M-61-13h38v26h-38zM23-13h38v26H23z"/>
+      <path stroke="#96d2ef" stroke-width="1.7" d="M-49-12v24m13-24v24M36-12v24m13-24v24M-60 0h36m48 0h36"/>
+      <rect x="-15" y="-16" width="30" height="33" rx="4" fill="#fff"/>
+      <path fill="#edab47" d="M-15-7h30V4h-30z"/>
+      <path fill="#fff" d="M-16 25Q0 5 16 25Z"/>
+      <path d="M0 25v7"/><circle cy="33" r="3" fill="#214e7a"/>
+    </g>
+    <path id="cell" d="M-34 0l17-14h34L34 0 17 14h-34Z" stroke-width="2.5"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h400v300H0z"/>
+  <g fill="none" stroke="#99b7cf" stroke-dasharray="8 6" stroke-width="2">
+    <path d="M-5 98Q140-7 405 39M-5 162Q220 58 405 115"/>
+  </g>
+  <path d="M-10 236Q200 144 410 236V310H-10" fill="#fff" stroke="#adc8df" stroke-width="3"/>
+  <g fill="#edf4fa" stroke="#b6cce0">
+    <use href="#cell" x="41" y="247"/><use href="#cell" x="94" y="231"/>
+    <use href="#cell" x="147" y="215"/><use href="#cell" x="200" y="231"/>
+    <use href="#cell" x="253" y="215"/><use href="#cell" x="306" y="231"/>
+    <use href="#cell" x="359" y="247"/><use href="#cell" x="147" y="247"/>
+    <use href="#cell" x="253" y="247"/><use href="#cell" x="200" y="263"/>
+    <use href="#cell" x="94" y="263"/><use href="#cell" x="306" y="263"/>
+  </g>
+  <path fill="#189c99" fill-opacity=".19" stroke="#128780" stroke-width="2" d="M111 81 60 231h68ZM111 81l55 150h68Z"/>
+  <path fill="#efa52e" fill-opacity=".23" stroke="#ca8126" stroke-width="2" d="m286 131-67 116h68ZM286 131l-14 100h68Z"/>
+  <g fill="#4abba9" stroke="#107973"><use href="#cell" x="94" y="231"/><use href="#cell" x="200" y="231"/></g>
+  <g fill="#ffc365" stroke="#bd741f"><use href="#cell" x="253" y="247"/><use href="#cell" x="306" y="231"/></g>
+  <use href="#sat" transform="translate(104 48) rotate(-12)"/>
+  <use href="#sat" transform="translate(292 99) rotate(11)"/>
+  <path stroke="#486c8d" stroke-width="3" stroke-dasharray="5 6" d="m167 45 63 38"/>
+</svg>

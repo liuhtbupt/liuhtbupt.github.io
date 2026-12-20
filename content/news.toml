@@ -1,57 +1,73 @@
 [[news]]
 date = "2026-12-11"
-content = "Gave a talk titled **Uplink Sensing Techniques for Integrated Sensing and Communication** at the 12th Huawei Antenna Technology Forum."
+kind = "talk"
+attachment = "photo"
+content = "Presented **Uplink Sensing Techniques for Integrated Sensing and Communication** at the 12th Huawei Antenna Technology Forum."
 image = "/news/huawei-antenna-forum-2026.jpg"
 image_alt = "Haotian Liu presenting uplink sensing techniques at the 12th Huawei Antenna Technology Forum"
 
 [[news]]
 date = "2026-11-24"
-content = "Our IEEE Transactions on Mobile Computing paper **WCTNet-ISAC: A Two-Stage Scheme With CSI Enhancement and High-Precision Synchronization for Uplink ISAC Signal Processing** was featured by the WeChat public account [PHY Insight](https://mp.weixin.qq.com/s?__biz=Mzk5MDU0NzkwNw==&mid=2247484898&idx=1&sn=d13935175069bf52aba1c6f071cb024a)."
+kind = "media"
+content = "[PHY Insight](https://mp.weixin.qq.com/s?__biz=Mzk5MDU0NzkwNw==&mid=2247484898&idx=1&sn=d13935175069bf52aba1c6f071cb024a) featured our IEEE TMC paper **WCTNet-ISAC** on uplink signal processing."
 
 [[news]]
 date = "2026-11"
-content = "Presented a poster at the 28th Chinese Institute of Electronics Youth Annual Conference. The poster, based on our IEEE TWC paper **Cooperative Sensing in Cell-Free Massive MIMO ISAC Systems: Performance Optimization and Signal Processing**, was selected for the Poster Incentive Program (5 of 22 posters in the communications track, approximately 22.7%)."
+kind = "honor"
+attachment = "certificate"
+content = "Our poster on **cell-free cooperative sensing** (IEEE TWC) was selected for the Poster Incentive Program at the 28th CIE Youth Annual Conference. The communications track selected 5 of 22 posters (22.7%)."
 image = "/news/cie-youth-annual-conference-2026-poster-incentive-certificate.jpg"
 image_alt = "Poster Incentive Program certificate from the 28th Chinese Institute of Electronics Youth Annual Conference"
 
 [[news]]
 date = "2026-11-05"
-content = "Our IEEE TWC paper **Cooperative Sensing in Cell-Free Massive MIMO ISAC Systems: Performance Optimization and Signal Processing** was featured in an in-depth report by the public media account [优途导航](https://mp.weixin.qq.com/s/0u6Ofacqnjjwnlkrk-6hgQ)."
+kind = "media"
+content = "[优途导航](https://mp.weixin.qq.com/s/0u6Ofacqnjjwnlkrk-6hgQ) covered our IEEE TWC paper on **cooperative sensing in cell-free massive MIMO ISAC systems**."
 
 [[news]]
 date = "2026-10-26"
-content = "Delivered an academic presentation in the \"Doctoral Student Exchange Session\" at the Chinese Institute of Electronics Youbo Forum 2026 and received a presentation certificate."
+kind = "talk"
+attachment = "certificate"
+content = "Gave a talk at the **Doctoral Student Exchange Session** of the 2026 CIE Youbo Forum."
 image = "/news/cie-youbo-forum-2026-certificate.jpg"
 image_alt = "Presentation certificate from the Chinese Institute of Electronics Youbo Forum 2026"
 
 [[news]]
 date = "2026-10-21"
+kind = "media"
 content = "Our paper **Signal Processing Algorithm Based on All-Pole Model for ISAC Multi-Band Fusion Signals**, published in the *Journal of Beijing University of Posts and Telecommunications*, was featured in an in-depth report by the public media account [优途导航](https://mp.weixin.qq.com/s?__biz=Mzk3NTI1NTcwMQ==&mid=2247484732&idx=1&sn=08531c460e399596b61043b2a2ef74b2&chksm=c53dd509446c78139225710dbdae43977eb9136b85b33ec96f7fd20d55955b093868fbab3226#rd)."
 
 [[news]]
 date = "2026-09-22"
+kind = "media"
 content = "Our IEEE TWC paper **Cooperative Sensing in Cell-Free Massive MIMO ISAC Systems: Performance Optimization and Signal Processing** was featured in an in-depth report by the public media account [PHY Insight](https://mp.weixin.qq.com/s/E3-oACtcqRaYS_-soST1DQ)."
 
 [[news]]
 date = "2026-05-30"
+kind = "media"
 content = "Our IEEE Wireless Communications article **ISAC-Empowered LEO Constellation Networked Sensing: Challenges and Opportunities** was reported by the public media account [静水卫星漫步](https://mp.weixin.qq.com/s/0hfXC7_q18ES7qBrX4dZ2Q)."
 
 [[news]]
 date = "2026-05-21"
+kind = "media"
 content = "Our IEEE TWC paper **Cooperative Sensing in Cell-Free Massive MIMO ISAC Systems: Performance Optimization and Signal Processing** was reported by [ICAN通信导航一体化](https://mp.weixin.qq.com/s/7Z2S5sVAQNZpcVlXj_kh6A)."
 
 [[news]]
 date = "2026-03-07"
+kind = "media"
 content = "Our TCCN and GLOBECOM work on compressed-sensing signal processing and macro/micro base-station cooperative sensing was reported by [6G Frontier](https://mp.weixin.qq.com/s/zewiCMVEZNVsy5KqmGqCvQ) ([follow-up](https://mp.weixin.qq.com/s/xdmtIrrNVYniG4dHfwLYnQ))."
 
 [[news]]
 date = "2025-12-13"
+kind = "media"
 content = "Our IEEE TCOM paper **Multipath Component-Enhanced Signal Processing for Integrated Sensing and Communication Systems** was featured by [ICAN通信导航一体化](https://mp.weixin.qq.com/s/8nsu0qliQHDipU1BtzIPQQ), [小红书](http://xhslink.com/o/9JKXse7op0s), and [湖心亭观雨](https://mp.weixin.qq.com/s/Lac2K3wZgpbbbm2MZRFVGQ)."
 
 [[news]]
 date = "2025-09-28"
+kind = "honor"
 content = "Received the **2025 National Doctoral Scholarship** during the second year of Ph.D. study (18 recipients across the school that year)."
 
 [[news]]
 date = "2024-11"
+kind = "paper"
 content = "Since publication, **Deep Cooperation in ISAC System: Resource, Node and Infrastructure Perspectives** has appeared among the IEEE IoT Magazine Popular Articles for eleven consecutive months."

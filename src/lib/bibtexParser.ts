@@ -95,6 +95,7 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       url: tags.url,
       code: tags.code,
       abstract: cleanBibTeXString(tags.abstract),
+      summary: cleanBibTeXString(tags.summary),
       description: cleanBibTeXString(tags.description || (!isBadgeNote(note) ? note : '')),
       badges,
       citations: tags.citations !== undefined && /^\d+$/.test(tags.citations.trim())
@@ -117,9 +118,10 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       isStudentFirstAuthor: tags.student_first === 'true' || tags.student_first === 'yes',
       isCorrespondingAuthor: authors.some(author => author.isHighlighted && author.isCorresponding),
       preview,
+      previewCcBy: tags.preview_cc_by,
 
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'selected_order', 'student_first', 'publication_type', 'preview', 'description', 'keywords', 'code', 'badge', 'badges', 'citations', 'impact_factor', 'impact_factor_year', 'jcr_quartile', 'jcr_year', 'cas_zone', 'cas_top', 'cas_year']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'selected_order', 'student_first', 'publication_type', 'preview', 'preview_cc_by', 'description', 'summary', 'keywords', 'code', 'badge', 'badges', 'citations', 'impact_factor', 'impact_factor_year', 'jcr_quartile', 'jcr_year', 'cas_zone', 'cas_top', 'cas_year']),
     };
 
     // Clean up undefined fields

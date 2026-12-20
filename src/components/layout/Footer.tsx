@@ -26,11 +26,10 @@ export default function Footer({ lastUpdated, lastUpdatedByLocale, defaultLocale
           <div className="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1 text-xs text-neutral-500">
             <span>{messages.footer.lastUpdated}: {resolvedLastUpdated}</span>
           </div>
-          <p className="text-xs text-neutral-500 flex items-center">
+          <p className="text-xs text-neutral-500">
             <a href="https://github.com/xyjoey/PRISM" target="_blank" rel="noopener noreferrer">
               {messages.footer.builtWithPrism}
             </a>
-            <span className="ml-2">🚀</span>
           </p>
         </div>
       </div>

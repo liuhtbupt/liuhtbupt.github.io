@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -35,15 +35,7 @@ export default function Navigation({
   const locale = useLocaleStore((state) => state.locale);
   const [scrolled, setScrolled] = useState(false);
   const [activeHash, setActiveHash] = useState('');
-  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const messages = useMessages();
-  const navContainerRef = useRef<HTMLDivElement>(null);
-  const [indicatorStyle, setIndicatorStyle] = useState<{
-    left: number;
-    width: number;
-    top: number;
-    height: number;
-  } | null>(null);
   const resolvedLocale = i18n.enabled ? locale : i18n.defaultLocale;
 
   const effectiveItems = useMemo(() => {
@@ -123,99 +115,22 @@ export default function Navigation({
   const getDesktopItemHref = (item: SiteConfig['navigation'][number]) =>
     enableOnePageMode ? `/#${item.target}` : item.href;
 
-  const activeItem = effectiveItems.find((item) => isDesktopItemActive(item)) ?? null;
-  const activeHref = activeItem ? getDesktopItemHref(activeItem) : null;
-  const indicatorHref = hoveredHref ?? activeHref;
-
-  const measureIndicator = useCallback(() => {
-    const container = navContainerRef.current;
-    if (!container || !indicatorHref) {
-      setIndicatorStyle(null);
-      return;
-    }
-    const el = container.querySelector<HTMLElement>(
-      `[data-nav-href="${CSS.escape(indicatorHref)}"]`
-    );
-    if (!el) {
-      setIndicatorStyle(null);
-      return;
-    }
-    setIndicatorStyle({
-      left: el.offsetLeft,
-      width: el.offsetWidth,
-      top: el.offsetTop,
-      height: el.offsetHeight,
-    });
-  }, [indicatorHref]);
-
-  useEffect(() => {
-    measureIndicator();
-  }, [measureIndicator]);
-
-  useEffect(() => {
-    window.addEventListener('resize', measureIndicator);
-    return () => window.removeEventListener('resize', measureIndicator);
-  }, [measureIndicator]);
-
   return (
     <Disclosure as="nav" className="fixed top-0 left-0 right-0 z-50">
       {({ open }) => (
         <>
-          <motion.div
-            initial={{ y: -100 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.6 }}
-            className={cn(
-              'transition-all duration-300 ease-out',
-              scrolled
-                ? 'bg-background/80 backdrop-blur-xl border-b border-neutral-200/50 shadow-lg'
-                : 'bg-transparent'
-            )}
-          >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center h-16 lg:h-20">
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex-shrink-0"
-                >
-                  <Link
-                    href="/"
-                    className="text-xl lg:text-2xl font-serif font-semibold text-primary hover:text-accent transition-colors duration-200"
-                  >
-                    {effectiveSiteTitle}
-                  </Link>
-                </motion.div>
-
+          <div className={cn("bg-background/95 backdrop-blur border-b border-neutral-200", scrolled && "shadow-sm")}>
+            <div className="max-w-6xl mx-auto px-4 sm:px-8">
+              <div className="flex justify-between items-center h-16">
+                <Link href="/" className="inline-flex items-center gap-2 shrink-0 font-serif font-bold text-primary text-lg sm:text-xl">
+                  <svg viewBox="0 0 36 32" width="32" height="30" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" className="text-accent max-[370px]:hidden" aria-hidden="true">
+                    <path d="M3 17v-2m5 8V9m5 19V4m5 19V9m5 10v-6m5 9V10m5 7v-2" />
+                  </svg>
+                  {effectiveSiteTitle}
+                </Link>
                 <div className="hidden lg:block">
-                  <div className="ml-10 flex items-center space-x-3">
-                    <div
-                      ref={navContainerRef}
-                      className="relative flex items-baseline space-x-1"
-                      onMouseLeave={() => setHoveredHref(null)}
-                    >
-                      {indicatorStyle && (
-                        <motion.div
-                          className={cn(
-                            'absolute rounded-lg pointer-events-none',
-                            hoveredHref && hoveredHref !== activeHref
-                              ? 'bg-accent/[0.07]'
-                              : 'bg-accent/10'
-                          )}
-                          initial={false}
-                          animate={{
-                            left: indicatorStyle.left,
-                            width: indicatorStyle.width,
-                            top: indicatorStyle.top,
-                            height: indicatorStyle.height,
-                          }}
-                          transition={{
-                            type: 'spring',
-                            stiffness: 400,
-                            damping: 28,
-                          }}
-                        />
-                      )}
+                  <div className="flex items-center gap-3">
+                    <div className="flex gap-1">
                       {effectiveItems.map((item) => {
                         const isActive = isDesktopItemActive(item);
                         const href = getDesktopItemHref(item);
@@ -227,14 +142,10 @@ export default function Navigation({
                             data-nav-href={href}
                             prefetch={true}
                             onClick={() => enableOnePageMode && setActiveHash(`#${item.target}`)}
-                            onMouseEnter={() => setHoveredHref(href)}
+                            aria-current={isActive ? 'page' : undefined}
                             className={cn(
-                              'relative px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-150',
-                              isActive
-                                ? 'text-primary'
-                                : hoveredHref === href
-                                  ? 'text-primary'
-                                  : 'text-neutral-600'
+                              'px-2.5 py-5 text-sm font-medium border-b-2 transition-colors',
+                              isActive ? 'text-accent border-accent' : 'border-transparent text-neutral-600 hover:text-accent'
                             )}
                           >
                             {item.title}
@@ -266,7 +177,7 @@ export default function Navigation({
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           <AnimatePresence>
             {open && (

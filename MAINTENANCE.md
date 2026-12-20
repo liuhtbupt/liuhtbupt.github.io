@@ -2,7 +2,21 @@
 
 这个网站采用“内容和页面程序分开”的方式。绝大多数日常更新只需要修改 `content/` 或 `content_zh/`，不需要修改 `src/` 中的程序。
 
-## 第一次上线 GitHub Pages
+## 日常更新，双击 update-website.cmd
+
+在 `C:\Users\Haotian Liu\website-migration\new-website` 里双击 **update-website.cmd**。也可以为它创建桌面快捷方式，原文件留在网站目录。工具会自行进入正确的目录。
+
+1. **更新到本地**。输入 `1` 或直接按回车，核对 Scholar 和专利。平时只想刷新引用和学术指标，选 `2` 即可。选 `3` 单独更新专利，选 `4` 只预览。
+2. **查看结果**。打开 `tmp/scholar-review.txt` 和 `tmp/patents-review.txt`，每次运行会重写所选来源的报告。某一来源失败时保留该来源的原数据，另一项可以成功。提示 503 时稍后单独重试失败的来源。
+3. **决定是否上线**。再次双击，平时只发布同步数据选 `5`。**本次首次发布改版选 `7`**，会包含之前积累的页面、脚本、配图与内容改动。核对文件清单，输入大写 `PUBLISH` 并回车才会构建、提交和推送。直接回车可取消。随后到 [GitHub Actions](https://github.com/liuhtbupt/liuhtbupt.github.io/actions) 查看部署结果。
+
+选 `5` 只允许已跟踪的论文库、Scholar 数据和两份专利文件有改动。手动编辑新闻、图片等内容时用 `7`，它只接收指定的网站文件。两种发布方式都要求当前分支为 `main`，暂存区为空，本地与 GitHub 提交一致。若刚在 GitHub 网页改过内容，请在**本地尚无改动时**先运行 `git pull --ff-only origin main`。已有本地更改时先查看 `git status`，不要强制覆盖。如已提交但推送失败，恢复网络后在网站目录执行 `git push origin main` 即可。
+
+遇到 Google 验证页时，在浏览器打开 [Scholar 主页](https://scholar.google.com/citations?user=X1kpc84AAAAJ&hl=en&pagesize=100)，展开所有论文，确认能看到统计和年度图，按 Ctrl+S 保存为完整网页。再选 `6`，拖入保存的 HTML 文件，回车后输入保存日期，例如 `2026-12-20`。网页可保存在本地 `tmp`，不要上传。
+
+双击工具会检测本机代理端口 7890。使用其他端口时可设置环境变量 `SITE_PROXY`。此工具按需运行，不会在后台定时发布。换电脑时先安装 Git、Node.js、Python 及下文列出的依赖，在项目目录执行一次 `npm ci`。
+
+## 第一次上线 GitHub Pages（本机已完成，无需重复）
 
 线上仓库是 `https://github.com/liuhtbupt/liuhtbupt.github.io`。旧网站目前在 `master` 分支，新网站使用 `main` 分支。第一次上线时不要删除 `master`，先把它保留为旧站备份。
 
@@ -128,7 +142,13 @@ content = "我们的新论文被 **会议名称** 录用。"
 
 相应图片放到 `public/papers/liu2026shortkey.jpg`。建议使用横向图片，比例约为 4:3 或 16:9。
 
-网站构建时不会联网抓图。把 PDF 放入 `source-pdfs/` 后，可在本地运行 `python scripts/extract-pdf-previews.py`：脚本优先截取 Figure 1，找不到时使用论文首页，并把图片保存到 `public/papers/`。自动裁剪后仍建议查看 `tmp/pdfs/preview-contact-sheet.jpg`，确认没有截错；需要调整时可以直接替换同名 JPG。没有配置 `preview` 时，网站显示统一的 ISAC 视觉卡片。
+**把研究示意图换成论文原图**
+
+目前多卫星跳波束、智能工厂链路预测、悬停无人机检测三篇分别使用 `fan2026beam`、`shi2026vision`、`wei2026sparsemask` 作为文件名开头。把原图放进 `public/papers/`，例如 `fan2026beam.jpg`，再在 `content/publications.bib` 中把对应的 `preview = {fan2026beam.schematic.svg},` 改为 `preview = {fan2026beam.jpg},`。中英文页面只给以 `.schematic.svg` 结尾的图片加“研究示意图”标注。只换一张时请直接改文件和字段，批量提图会覆盖已有的同名 JPG。
+
+`wang2026task.jpg` 使用 [Wang 等人在 Electronics 发表的论文图 1](https://www.mdpi.com/2079-9292/15/21/5000#fig1-electronics-15-05000)，保留出版社原图。字段 `preview_cc_by` 用于显示作者、图号及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。若换图，请同步核对署名和许可。
+
+网站构建时不会联网抓图。把 PDF 放入 `source-pdfs/` 后，可在本地运行 `python scripts/extract-pdf-previews.py`。脚本优先截取 Figure 1，找不到时使用论文首页，并把图片保存到 `public/papers/`。请查看 `tmp/pdfs/preview-contact-sheet.jpg` 核对截图，需要调整时可以直接替换同名 JPG。没有配置 `preview` 时，网站展示文字条目。暂缺正式摘要时可填写 `summary`，页面会标明“研究概述”，日后补上 `abstract` 后优先显示正式摘要。
 
 字段说明：
 
@@ -184,13 +204,52 @@ content = "必要的补充说明。"
 
 - 点赞按钮目前记录在访问者自己的浏览器中，适合作为轻量互动，但不是所有访客共享的总点赞数。
 - 网站只显示一个“访问量”，沿用旧网站的 `busuanzi_value_site_pv` 计数方式和 Vercount 脚本，不再同时显示访客数。
-- 计数器初始显示 `0`，随后只在正式域名 `liuhtbupt.github.io` 上加载真实统计。本地 `localhost` 预览不会加载统计脚本，因此不会再跳到公共 localhost 的巨大共享计数。
-- 访问量放在首页左侧个人资料区域，与旧网站位置和功能保持一致。
+- 访问量和点赞位于首页姓名、单位下方。只有正式域名 `liuhtbupt.github.io` 加载 Vercount。预览或统计未返回时显示 `—`，不代表历史数据归零。
+- 爱心沿用 `haotian-website-user-liked`，在同一浏览器、同一域名下保留原来的点赞状态。切换浏览器或本地预览时，点赞状态各自独立。
 - 如果以后需要“所有人共享的总点赞数”、后台数据和反作弊，需要再接入 Supabase、Cloudflare D1 或其他数据库服务；GitHub Pages 自身不能保存动态点赞数据。
 
 论文总数由 `content/publications.bib` 的记录数自动计算；专利总数由中英文 `patents.toml` 中的 `[[items]]` 数量自动计算。添加或删除记录后，无需手工修改页面上的总数。
 
 论文会根据 BibTeX 中的 `year` 和 `month` 自动按时间倒序排列；专利会根据 `date` 自动识别中文或英文日期并按时间倒序排列。新增记录时不需要手工移动到列表顶部，但日期应尽量填写完整。
+
+## 一条命令同步论文引用和专利
+
+在 PowerShell 中执行下面的命令。这台电脑已有 Python、curl、Beautiful Soup 4 和 tomlkit。换电脑时准备 Python 3.10 及以上版本和 curl，再执行 `python -m pip install beautifulsoup4 tomlkit`。
+
+```powershell
+Set-Location "$HOME\website-migration\new-website"
+python -X utf8 scripts/sync-scholar.py --proxy http://127.0.0.1:7890 --apply
+```
+
+去掉 `--apply` 可预览。加 `--patents-only` 只更新专利，加 `--scholar-only` 只核对论文。两项任务独立运行，某个来源失败时会明确报错，另一项仍可写入。运行后用 `git diff -- content content_zh` 查看改动。脚本只改本地文件，未设置自动推送或定时发布。
+
+### 专利
+
+脚本通过 [Google Patents 公开检索](https://patents.google.com/?inventor=刘浩田&assignee=北京邮电大学&country=CN) 查询已公开的中国发明专利，按申请号去重。网站按申请日排序。脚本核对发明人、原申请人及新记录的合作者，核对通过后同时更新 `content_zh/patents.toml` 和 `content/patents.toml`。有对应的授权公告并核对通过后才将公开号升级为授权公告号。它不会删除未检索到的记录、覆盖手改姓名或修改首页授权数。
+
+查看 `tmp/patents-review.txt` 确认新增项、姓名差异和需要补充的英文名。英文名优先复用网站现有对应关系，新名字可在 `publication-monitor.json` 的 `patents.name_overrides` 里按已有格式补一次，再运行脚本。新记录中，排在本人前面的人全部在 `teachers` 名单中且至少有一人时才自动标记学生一作。请核对英文题名和作者身份。若手改了 `content` 的格式，后续公告变化会列在报告中，需手工确认。
+
+该检索依赖公开网页，可能遇到验证、页面变动或收录延迟。检索结果为空、超过一页或详情校验失败时停止专利写入。未公开申请、其他机构和国外申请需另行核对。法律状态请以国家知识产权局的登记和公告为准。
+
+### 论文
+
+脚本读取 `publication-monitor.json` 里的公开作者 ID，按标题匹配论文并更新 `content/publications.bib` 的单篇引用数。中英文页面共用 `content/scholar.json`，包括同步日期、总引用、h-index、i10-index 和每年被引次数。省略 `--apply` 只生成核对报告。能直连时可以省略 `--proxy http://127.0.0.1:7890`。遇到验证、作者 ID 不符、列表不完整、已收录论文匹配不唯一、快照过旧或引用下降时，脚本会停止该来源的写入。
+
+论文页的年度趋势默认折叠。发文量按本站全部 BibTeX 记录的 `year` 自动分组，筛选时保持不变。年度引用来自 Scholar 主页柱状图，表示该年收到的引用。总引用和两个指数读取“总计”列。两处数字如有差异，各自保留原值。
+
+若网络访问受限，可在浏览器中打开自己的公开主页，展开全部论文，将网页保存为 `tmp/scholar.html`。把下面的日期替换成保存当天的日期。
+
+```powershell
+python -X utf8 scripts/sync-scholar.py --scholar-only --input tmp/scholar.html --date 2026-12-20 --apply
+```
+
+新增候选的标题、作者、出处和详情链接见 `tmp/scholar-review.txt`。对照出版社页面核对 DOI 和作者，确认未重复收录后，按上文“添加论文”复制正式 BibTeX，再选 `2`。同一工作有预印本和正式版时只保留一条，报告中的候选不会自动发布。两个核对报告都留在本地。
+
+## 首页简介与动态
+
+中英文 `about.toml` 中的 `summary` 是首页短简介，`bio.md` 是展开后的完整简介。完整简介里的 `{total}`、`{transactions}`、`{popular}` 由论文库计算。授权专利数 `{grantedPatents}` 由 `content/about.toml` 的 `granted_patents` 统一设置。专利申请总数另计。
+
+中英文 `news.toml` 里可以给每条动态加 `kind`，可选 `talk`（报告）、`media`（报道）、`honor`（荣誉）或 `paper`（论文）。图片使用 `image` 和 `image_alt`，证书额外设置 `attachment = "certificate"`。动态按日期倒序，手机端（宽度小于 640 像素）默认最多显示 3 条，其余屏幕默认显示 5 条，后者由两份 `about.toml` 新闻区块中的 `limit` 控制。
 
 ## 自动发现新论文并提醒上传 PDF
 
@@ -201,9 +260,9 @@ Google Scholar 官方不提供稳定的批量访问接口，并明确限制自�
 检测到候选论文后，GitHub 会：
 
 1. 创建或更新标题为“检测到新论文：请核对并上传 PDF”的 Issue。
-2. 将 Issue 指派给仓库所有者，并列出题目、作者、期刊/会议、DOI 和建议的 PDF 文件名。
+2. 将 Issue 指派给仓库所有者，并列出题目、作者、期刊/会议、DOI 和建议的 PDF 文件名。元数据足够时会附上 BibTeX 草稿。请核对作者是否齐全、通讯作者标记和引用数后再复制到论文库。
 3. 等待本人把 PDF 放入 `source-pdfs/`。PDF 不会被提交到 GitHub。
-4. PDF 上传后，由 Codex 提取摘要、候选图片并把确认后的论文加入正式列表。
+4. 按“添加论文”一节填写 BibTeX、摘要和配图。需要时可使用本地提图脚本。
 5. 当候选论文已经加入 `publications.bib` 后，下一次检查会自动关闭提醒。
 
 首次启用时，请确认 GitHub 仓库的 **Settings → General → Features → Issues** 已开启，并在个人 GitHub 通知设置中允许接收被指派 Issue 的邮件。自动任务只生成候选提醒，不会未经确认直接把可能属于同名作者的论文发布到网站。

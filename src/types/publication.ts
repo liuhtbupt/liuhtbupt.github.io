@@ -60,6 +60,7 @@ export interface Publication {
   isStudentFirstAuthor?: boolean;
   isCorrespondingAuthor?: boolean;
   preview?: string;
+  previewCcBy?: string;
   summary?: string;
   researchArea: ResearchArea;
   description?: string;

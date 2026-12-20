@@ -155,14 +155,34 @@ function suggestedKey(item, usedKeys) {
     .split(/[\s-]+/)
     .filter((word) => word && !stopWords.has(word));
 
-  let key = `${family}${year}${words[0] || 'paper'}`;
-  let wordIndex = 1;
-  while (usedKeys.has(key)) {
-    key = `${family}${year}${words.slice(0, wordIndex + 1).join('') || `paper${wordIndex + 1}`}`;
-    wordIndex += 1;
-  }
+  const base = `${family}${year}${words[0] || 'paper'}`;
+  let key = base;
+  for (let suffix = 2; usedKeys.has(key); suffix += 1) key = base + suffix;
   usedKeys.add(key);
   return key;
+}
+
+function draftBibTeX(item, key) {
+  const conference = item.type === 'proceedings-article';
+  if (!conference && item.type !== 'journal-article') return null;
+  const date = item.published || item['published-online'] || item['published-print'];
+  const [year, month] = date?.['date-parts']?.[0] || [];
+  const venue = item['container-title']?.[0];
+  if (!year || !venue || !item.author?.length || !item.DOI) return null;
+  const fields = {
+    title: item.title[0],
+    author: item.author.map(authorName).join(' and '),
+    [conference ? 'booktitle' : 'journal']: venue,
+    year,
+    month,
+    volume: item.volume,
+    number: item.issue,
+    pages: item.page,
+    doi: item.DOI,
+  };
+  const entries = Object.entries(fields).filter(([, value]) => value)
+    .map(([name, value]) => `  ${name} = {${String(value).replace(/[{}\x60]/g, '').replace(/\s+/g, ' ').trim()}}`);
+  return `@${conference ? 'inproceedings' : 'article'}{${key},\n${entries.join(',\n')}\n}`;
 }
 
 function markdownFor(candidates, existing) {
@@ -190,6 +210,10 @@ function markdownFor(candidates, existing) {
     lines.push(`- DOI：${doi ? `[${doi}](https://doi.org/${doi})` : '未提供'}`);
     lines.push(`- 建议 PDF 文件名：\`${key}.pdf\``);
     lines.push(`- [ ] 将 PDF 放入 \`source-pdfs/${key}.pdf\` 并确认加入网站`);
+    const draft = draftBibTeX(item, key);
+    if (draft) {
+      lines.push('', 'BibTeX 草稿（请核对作者顺序和通讯作者，加入后可用本地 Scholar 脚本补齐引用数）', '', '```bibtex', draft, '```');
+    }
     lines.push('');
   });
 

@@ -48,13 +48,14 @@ export default function LanguageToggle({ i18n }: LanguageToggleProps) {
           'border border-neutral-200 bg-background hover:bg-neutral-50',
           'dark:border-[rgba(148,163,184,0.24)] dark:bg-neutral-800 dark:hover:bg-neutral-700',
           'transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50',
-          'text-neutral-600 hover:text-primary dark:text-neutral-400 dark:hover:text-white'
+          'text-neutral-600 hover:text-primary dark:hover:text-white'
         )}
         title={currentLabel}
       >
         <LanguageIcon className="h-4 w-4" />
-        <span className="text-xs font-medium">{currentLabel}</span>
-        <ChevronDownIcon className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline text-xs font-medium">{currentLabel}</span>
+        <span className="sm:hidden text-xs font-medium">{currentLocale.toUpperCase()}</span>
+        <ChevronDownIcon className="hidden sm:block h-3.5 w-3.5" />
       </motion.button>
 
       {isOpen && (

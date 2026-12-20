@@ -32,6 +32,16 @@ export interface LocaleMessages {
     news: string;
     selectedPublications: string;
     viewAll: string;
+    fullBio: string;
+    collapse: string;
+    papers: string;
+    popular: string;
+    patents: string;
+    photo: string;
+    certificate: string;
+    original: string;
+    close: string;
+    kinds: Record<string, string>;
   };
   publications: {
     searchPlaceholder: string;
@@ -45,6 +55,7 @@ export interface LocaleMessages {
     typeLabels: Record<string, string>;
     noResults: string;
     abstract: string;
+    summary: string;
     abstractUnavailable: string;
     doiUnavailable: string;
     bibtex: string;
@@ -95,7 +106,17 @@ const en: LocaleMessages = {
     about: 'About',
     news: 'News',
     selectedPublications: 'Selected Publications',
-    viewAll: 'View All',
+    viewAll: 'View all',
+    fullBio: 'Full biography',
+    collapse: 'Show less',
+    papers: 'Publications',
+    popular: 'Popular papers',
+    patents: 'Granted patents',
+    photo: 'Photo',
+    certificate: 'Certificate',
+    original: 'Open original',
+    close: 'Close',
+    kinds: { talk: 'Talk', media: 'Media', honor: 'Honor', paper: 'Paper' },
   },
   publications: {
     searchPlaceholder: 'Search publications...',
@@ -120,6 +141,7 @@ const en: LocaleMessages = {
     },
     noResults: 'No publications found matching your criteria.',
     abstract: 'Abstract',
+    summary: 'Summary',
     abstractUnavailable: 'The official abstract has not been added yet. Add it to this entry in content/publications.bib.',
     doiUnavailable: 'No verified DOI is available for this publication.',
     bibtex: 'BibTeX',
@@ -171,6 +193,16 @@ const zh: LocaleMessages = {
     news: '动态',
     selectedPublications: '精选论文',
     viewAll: '查看全部',
+    fullBio: '完整简介',
+    collapse: '收起',
+    papers: '发表论文',
+    popular: '热门论文',
+    patents: '授权专利',
+    photo: '照片',
+    certificate: '证书',
+    original: '查看原图',
+    close: '关闭',
+    kinds: { talk: '报告', media: '报道', honor: '荣誉', paper: '论文' },
   },
   publications: {
     searchPlaceholder: '搜索论文...',
@@ -195,6 +227,7 @@ const zh: LocaleMessages = {
     },
     noResults: '没有找到符合条件的论文。',
     abstract: '摘要',
+    summary: '研究概述',
     abstractUnavailable: '这篇论文的正式摘要尚未添加。请在 content/publications.bib 的对应记录中补充。',
     doiUnavailable: '这篇论文目前没有经过核实的 DOI。',
     bibtex: 'BibTeX',

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="title">
+  <title id="title">Schematic of hovering UAV rotor echoes and periodic gaps in TDD sensing</title>
+  <defs>
+    <g id="rotor" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cy="-10" rx="48" ry="9" fill="#a7d8dc" fill-opacity=".46" stroke="#439eaa" stroke-width="2" stroke-dasharray="8 5"/>
+      <path d="M-41-15 41-5" stroke="#187e85" stroke-width="6"/>
+      <path d="M0-13V8" stroke="#163b62" stroke-width="7"/>
+      <rect x="-10" y="1" width="20" height="17" rx="4" fill="#2a6892" stroke="#163b62" stroke-width="3"/>
+    </g>
+    <g id="burst">
+      <rect width="70" height="52" rx="5" fill="#dbf1f1"/>
+      <path d="M0 26q8-43 17 0t18 0 17 0 18 0" stroke="#148982" fill="none" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="400" height="300" fill="#f5f9fd"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 160 223 86 114 188Z" fill="#daebf8"/>
+    <path d="m52 135 127-52m-17-3 17 3-10 13" stroke="#197f84" stroke-width="4" fill="none"/>
+    <path d="m210 103-125 67m4-15-4 15 17 3" stroke="#ce8120" stroke-width="4" fill="none" stroke-dasharray="8 6"/>
+    <g stroke="#173c61" fill="none">
+      <path d="M24 115q-20 20 0 40m40-40q20 20 0 40m-32-31q-10 11 0 22m24-22q10 11 0 22" stroke="#387daa" stroke-width="4"/>
+      <circle cx="44" cy="135" r="6" fill="#387daa" stroke-width="2"/>
+      <path d="M44 142 24 195h40L44 142Zm-12 31 31 22m-38 0 31-22H32" stroke-width="4"/>
+      <path d="M169 47 317 93m-13-46L155 93" stroke-width="10"/>
+      <path d="m221 94-10 25h-12m53-25 10 25h12" stroke-width="5"/>
+    </g>
+    <use href="#rotor" x="169" y="34"/><use href="#rotor" x="304" y="34"/>
+    <rect x="197" y="58" width="79" height="40" rx="17" fill="#fff" stroke="#163b62" stroke-width="5"/>
+    <path d="M215 70h43" stroke="#4378a7" stroke-width="5"/>
+    <circle cx="237" cy="92" r="11" fill="#efad46" stroke="#163b62" stroke-width="4"/>
+    <use href="#rotor" x="140" y="83"/><use href="#rotor" x="332" y="83"/>
+    <path d="M169 119q-13 11-30 9m43-2q-17 18-40 19m53-12q-19 25-48 30" fill="none" stroke="#ce8120" stroke-width="3"/>
+  </g>
+  <path d="M0 208H400V300H0Z" fill="white"/>
+  <path d="M24 254h352" stroke="#9fb5c8" stroke-width="3" stroke-dasharray="6 6"/>
+  <use href="#burst" x="24" y="228"/><use href="#burst" x="118" y="228"/>
+  <use href="#burst" x="212" y="228"/><use href="#burst" x="306" y="228"/>
+  <text x="363" y="192" text-anchor="end" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#163b62">TDD–ISAC</text>
+</svg>

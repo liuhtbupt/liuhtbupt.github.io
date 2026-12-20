@@ -13,6 +13,7 @@
       },
       {
         "DOI": "10.9999/TEST.NEW.2027",
+        "type": "journal-article",
         "title": ["A New Integrated Sensing and Communication Test Paper"],
         "author": [
           { "given": "Haotian", "family": "Liu", "ORCID": "https://orcid.org/0009-0000-0980-0440" },

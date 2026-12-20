@@ -97,7 +97,7 @@ export default function CardPage({ config, embedded = false }: { config: CardPag
 
         return subtitle.split(/([、,]\s*)/).map((part, index) => (
             part.trim() === config.highlight_name
-                ? <span key={index} className="font-semibold text-accent">{part}</span>
+                ? <span key={index} className="font-semibold text-amber-700 dark:text-amber-300">{part}</span>
                 : <span key={index}>{part}</span>
         ));
     };

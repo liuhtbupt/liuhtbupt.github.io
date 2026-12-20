@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
+import { ExternalLink, X, ZoomIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import {
     MagnifyingGlassIcon,
     FunnelIcon,
-    CalendarIcon,
     BookOpenIcon,
     ClipboardDocumentIcon,
     DocumentTextIcon
@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { useMessages } from '@/lib/i18n/useMessages';
 import { useLocaleStore } from '@/lib/stores/localeStore';
 import FormattedBibTeXText from './FormattedBibTeXText';
+import ScholarStats from './ScholarStats';
 
 interface PublicationsListProps {
     config: PublicationPageConfig;
@@ -33,6 +34,10 @@ export default function PublicationsList({ config, publications, embedded = fals
     const [selectedType, setSelectedType] = useState<string | 'all'>('all');
     const [selectedAuthorship, setSelectedAuthorship] = useState<'all' | 'first' | 'student-first' | 'corresponding'>('all');
     const [showFilters, setShowFilters] = useState(false);
+    const dialog = useRef<HTMLDialogElement>(null);
+    const [preview, setPreview] = useState<Publication | null>(null);
+    const filterCount = [selectedYear, selectedType, selectedAuthorship].filter(value => value !== 'all').length;
+    const zh = locale === 'zh';
     const [expandedBibtexId, setExpandedBibtexId] = useState<string | null>(null);
     const [expandedAbstractId, setExpandedAbstractId] = useState<string | null>(null);
 
@@ -72,11 +77,11 @@ export default function PublicationsList({ config, publications, embedded = fals
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
+            transition={{ duration: 0.6, delay: 0 }}
         >
-            <div className="mb-8">
-                <div className="flex flex-wrap items-center gap-3 mb-4">
-                    <h1 className={`${embedded ? "text-2xl" : "text-4xl"} font-serif font-bold text-primary`}>{config.title}</h1>
+            <div className={showControls ? "mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1" : "mb-4 pr-24"}>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    {embedded ? <h2 className="section-title">{config.title}</h2> : <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary">{config.title}</h1>}
                     {showControls && (
                         <span className="rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-sm font-semibold text-accent-dark dark:text-accent-light">
                             {messages.publications.total.replace('{count}', String(publications.length))}
@@ -84,148 +89,83 @@ export default function PublicationsList({ config, publications, embedded = fals
                     )}
                 </div>
                 {config.description && (
-                    <p className={`${embedded ? "text-base" : "text-lg"} text-neutral-600 dark:text-neutral-500 max-w-2xl`}>
+                    <p className="text-xs sm:text-sm text-neutral-600">
                         {config.description}
                     </p>
                 )}
             </div>
 
-            {/* Search and Filter Controls */}
-            {showControls && <div className="mb-8 space-y-4">
-                {/* ... (keep existing controls) ... */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-grow">
+            {showControls && <ScholarStats publications={publications} />}
+            {showControls && <div className="mb-5 space-y-3">
+                <div className="flex gap-2 sm:gap-3">
+                    <div className="relative min-w-0 flex-1">
                         <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-neutral-400" />
                         <input
-                            type="text"
-                            placeholder={messages.publications.searchPlaceholder}
+                            type="search"
+                            aria-label={messages.publications.searchPlaceholder}
+                            placeholder={zh ? '搜索论文' : 'Search papers'}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200"
+                            className="h-11 w-full pl-10 pr-2 rounded-lg border border-neutral-200 bg-background focus:ring-2 focus:ring-accent focus:border-transparent"
                         />
                     </div>
                     <button
                         onClick={() => setShowFilters(!showFilters)}
+                        aria-expanded={showFilters}
                         className={cn(
-                            "flex items-center justify-center px-4 py-2 rounded-lg border transition-all duration-200",
-                            showFilters
+                            "flex shrink-0 items-center justify-center gap-1.5 px-3 text-sm font-medium rounded-lg border cursor-pointer",
+                            showFilters || filterCount
                                 ? "bg-accent text-white border-accent"
-                                : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-600 hover:border-accent hover:text-accent"
+                                : "bg-background border-neutral-200 text-neutral-600 hover:border-accent hover:text-accent"
                         )}
                     >
-                        <FunnelIcon className="h-5 w-5 mr-2" />
+                        <FunnelIcon className="h-4 w-4" />
                         {messages.publications.filters}
+                        {filterCount > 0 && <span>({filterCount})</span>}
                     </button>
                 </div>
 
-                <AnimatePresence>
-                    {showFilters && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="overflow-hidden"
-                        >
-                            <div className="p-4 bg-neutral-50 dark:bg-neutral-800/50 rounded-lg border border-neutral-200 dark:border-neutral-800 flex flex-wrap gap-6">
-                                {/* Year Filter */}
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300 flex items-center">
-                                        <CalendarIcon className="h-4 w-4 mr-1" /> {messages.publications.year}
-                                    </label>
-                                    <div className="flex flex-wrap gap-2">
-                                        <button
-                                            onClick={() => setSelectedYear('all')}
-                                            className={cn(
-                                                "px-3 py-1 text-xs rounded-full transition-colors",
-                                                selectedYear === 'all'
-                                                    ? "bg-accent text-white"
-                                                    : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                            )}
-                                        >
-                                            {messages.common.all}
-                                        </button>
-                                        {years.map(year => (
-                                            <button
-                                                key={year}
-                                                onClick={() => setSelectedYear(year)}
-                                                className={cn(
-                                                    "px-3 py-1 text-xs rounded-full transition-colors",
-                                                    selectedYear === year
-                                                        ? "bg-accent text-white"
-                                                        : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                                )}
-                                            >
-                                                {year}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Type Filter */}
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300 flex items-center">
-                                        <BookOpenIcon className="h-4 w-4 mr-1" /> {messages.publications.type}
-                                    </label>
-                                    <div className="flex flex-wrap gap-2">
-                                        <button
-                                            onClick={() => setSelectedType('all')}
-                                            className={cn(
-                                                "px-3 py-1 text-xs rounded-full transition-colors",
-                                                selectedType === 'all'
-                                                    ? "bg-accent text-white"
-                                                    : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                            )}
-                                        >
-                                            {messages.common.all}
-                                        </button>
-                                        {types.map(type => (
-                                            <button
-                                                key={type}
-                                                onClick={() => setSelectedType(type)}
-                                                className={cn(
-                                                    "px-3 py-1 text-xs rounded-full capitalize transition-colors",
-                                                    selectedType === type
-                                                        ? "bg-accent text-white"
-                                                        : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                                )}
-                                            >
-                                                {messages.publications.typeLabels[type] || type.replace('-', ' ')}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Authorship Filter */}
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300 flex items-center">
-                                        <FunnelIcon className="h-4 w-4 mr-1" /> {messages.publications.authorship}
-                                    </label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {([
-                                            ['all', messages.common.all],
-                                            ['first', messages.publications.firstAuthor],
-                                            ['student-first', messages.publications.studentFirstAuthor],
-                                            ['corresponding', messages.publications.correspondingAuthor],
-                                        ] as const).map(([value, label]) => (
-                                            <button
-                                                key={value}
-                                                onClick={() => setSelectedAuthorship(value)}
-                                                className={cn(
-                                                    "px-3 py-1 text-xs rounded-full transition-colors",
-                                                    selectedAuthorship === value
-                                                        ? "bg-accent text-white"
-                                                        : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                                )}
-                                            >
-                                                {label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                {showFilters && (
+                    <div className="grid grid-cols-2 gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-3">
+                        <label className="text-sm text-neutral-600">
+                            {messages.publications.year}
+                            <select value={selectedYear} onChange={e => setSelectedYear(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                                className="mt-1 block h-11 w-full rounded-md border border-neutral-200 bg-background px-2 text-base text-primary">
+                                <option value="all">{messages.common.all}</option>
+                                {years.map(year => <option key={year} value={year}>{year}</option>)}
+                            </select>
+                        </label>
+                        <label className="text-sm text-neutral-600">
+                            {messages.publications.type}
+                            <select value={selectedType} onChange={e => setSelectedType(e.target.value)}
+                                className="mt-1 block h-11 w-full rounded-md border border-neutral-200 bg-background px-2 text-base text-primary">
+                                <option value="all">{messages.common.all}</option>
+                                {types.map(type => <option key={type} value={type}>{messages.publications.typeLabels[type] || type}</option>)}
+                            </select>
+                        </label>
+                        <label className="col-span-2 text-sm text-neutral-600 sm:col-span-1">
+                            {messages.publications.authorship}
+                            <select value={selectedAuthorship} onChange={e => setSelectedAuthorship(e.target.value as typeof selectedAuthorship)}
+                                className="mt-1 block h-11 w-full rounded-md border border-neutral-200 bg-background px-2 text-base text-primary">
+                                <option value="all">{messages.common.all}</option>
+                                <option value="first">{messages.publications.firstAuthor}</option>
+                                <option value="student-first">{messages.publications.studentFirstAuthor}</option>
+                                <option value="corresponding">{messages.publications.correspondingAuthor}</option>
+                            </select>
+                        </label>
+                    </div>
+                )}
+                {(filterCount > 0 || searchQuery) && (
+                    <div className="flex items-center justify-between text-sm">
+                        <span role="status" className="text-neutral-600">
+                            {zh ? `找到 ${filteredPublications.length} 篇` : `${filteredPublications.length} results`}
+                        </span>
+                        <button type="button" className="cursor-pointer py-1 text-accent hover:underline"
+                            onClick={() => { setSearchQuery(''); setSelectedYear('all'); setSelectedType('all'); setSelectedAuthorship('all'); }}>
+                            {zh ? '清除条件' : 'Clear all'}
+                        </button>
+                    </div>
+                )}
             </div>}
 
             {/* Publications Grid */}
@@ -235,38 +175,45 @@ export default function PublicationsList({ config, publications, embedded = fals
                         {messages.publications.noResults}
                     </div>
                 ) : (
-                    filteredPublications.map((pub, index) => (
+                    filteredPublications.map(pub => (
                         <motion.div
                             key={pub.id}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.4, delay: 0.1 * index }}
-                            className="bg-white dark:bg-neutral-900 p-6 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-800 hover:shadow-md transition-all duration-200"
+                            transition={{ duration: 0.2 }}
+                            className={showControls ? "card-bg rounded-xl border border-neutral-200 p-3.5 sm:p-5" : "border-t border-neutral-200 pt-4 sm:pt-5"}
                         >
-                            <div className="flex flex-col md:flex-row gap-6">
+                            <div className="flow-root md:flex md:gap-5">
                                 {pub.preview ? (
-                                    <div className="w-full md:w-48 flex-shrink-0">
-                                        <div className="aspect-[4/3] relative rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+                                    <figure className="float-right mb-2 ml-3 w-[32%] max-w-36 shrink-0 md:float-none md:m-0 md:w-44 md:max-w-none">
+                                        <button type="button" aria-haspopup="dialog"
+                                            aria-label={(zh ? '放大配图：' : 'Enlarge figure for ') + pub.title}
+                                            onClick={() => { setPreview(pub); dialog.current?.showModal(); }}
+                                            className="group block w-full aspect-[4/3] relative cursor-zoom-in rounded-lg overflow-hidden bg-white ring-1 ring-neutral-200">
                                             <Image
                                                 src={`/papers/${pub.preview}`}
                                                 alt={pub.title}
                                                 fill
-                                                className="object-cover"
-                                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                                className="object-contain"
+                                                sizes="(max-width: 767px) 32vw, 176px"
                                             />
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="w-full md:w-48 flex-shrink-0">
-                                        <div className="aspect-[4/3] rounded-lg overflow-hidden bg-gradient-to-br from-primary via-primary-light to-accent p-4 flex flex-col justify-between text-white shadow-inner">
-                                            <span className="text-[10px] uppercase tracking-[0.22em] text-white/70">Research Highlight</span>
-                                            <span className="text-2xl font-serif font-bold">ISAC</span>
-                                            <span className="text-xs leading-snug text-white/80 line-clamp-2">{pub.journal || pub.conference}</span>
-                                        </div>
-                                    </div>
-                                )}
-                                <div className="flex-grow">
-                                    <h3 className={`${embedded ? "text-lg" : "text-xl"} font-semibold text-primary mb-2 leading-tight`}>
+                                            <ZoomIn aria-hidden size={20} className="absolute bottom-1 right-1 rounded bg-white/90 p-0.5 text-slate-700 md:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
+                                        </button>
+                                        {pub.preview.endsWith('.schematic.svg') ? (
+                                            <figcaption className="mt-1.5 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                                                {locale === 'zh' ? '研究示意图' : 'Schematic'}
+                                            </figcaption>
+                                        ) : pub.previewCcBy && pub.doi ? (
+                                            <figcaption className="mt-1.5 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                                                <a href={`https://doi.org/${pub.doi}`} className="hover:underline">{pub.previewCcBy}</a>
+                                                {' · '}
+                                                <a href="https://creativecommons.org/licenses/by/4.0/" className="hover:underline">CC BY 4.0</a>
+                                            </figcaption>
+                                        ) : null}
+                                    </figure>
+                                ) : null}
+                                <div className="min-w-0 flex-grow">
+                                    <h3 className={`${embedded ? "sm:text-lg" : "sm:text-xl"} text-base font-semibold text-primary mb-2 leading-snug [overflow-wrap:anywhere]`}>
                                         <FormattedBibTeXText nodes={pub.titleNodes} fallback={pub.title} />
                                     </h3>
                                     {pub.badges && pub.badges.length > 0 && (
@@ -284,30 +231,31 @@ export default function PublicationsList({ config, publications, embedded = fals
                                                 return (
                                                     <span
                                                         key={badge}
-                                                        className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300"
+                                                        className="inline-flex items-center gap-1.5 rounded bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200"
                                                     >
-                                                        <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
                                                         {label}
                                                     </span>
                                                 );
                                             })}
                                         </div>
                                     )}
-                                    <p className={`${embedded ? "text-sm" : "text-base"} text-neutral-600 dark:text-neutral-400 mb-2`}>
+                                    <p className={`${embedded ? "" : "sm:text-base"} clear-right text-sm text-neutral-600 mb-2`}>
                                         {pub.authors.map((author, idx) => (
                                             <span key={idx}>
                                                 <span className={`${author.isHighlighted ? 'font-semibold text-accent' : ''} ${author.isCoAuthor ? `underline underline-offset-4 ${author.isHighlighted ? 'decoration-accent' : 'decoration-neutral-400'}` : ''}`}>
                                                     {author.name}
                                                 </span>
                                                 {author.isCorresponding && (
-                                                    <sup className={`ml-0 ${author.isHighlighted ? 'text-accent' : 'text-neutral-600 dark:text-neutral-400'}`}>†</sup>
+                                                    <sup className={`ml-0 ${author.isHighlighted ? 'text-accent' : 'text-neutral-600 dark:text-neutral-600'}`}>†</sup>
                                                 )}
                                                 {idx < pub.authors.length - 1 && ', '}
                                             </span>
                                         ))}
                                     </p>
                                     <p className="text-sm font-medium text-neutral-800 dark:text-neutral-600 mb-3">
-                                        {pub.journal || pub.conference} {pub.year}
+                                        {pub.journal || pub.conference}
+                                        {!(pub.journal || pub.conference)?.includes(String(pub.year)) && ' ' + pub.year}
                                     </p>
 
                                     {pub.description && (
@@ -341,7 +289,7 @@ export default function PublicationsList({ config, publications, embedded = fals
                                                 {messages.publications.code}
                                             </a>
                                         )}
-                                        <button
+                                        {pub.abstract || pub.summary ? <button
                                             onClick={() => setExpandedAbstractId(expandedAbstractId === pub.id ? null : pub.id)}
                                             className={cn(
                                                 "inline-flex items-center px-3 py-1 rounded-md text-xs font-medium transition-colors",
@@ -351,8 +299,13 @@ export default function PublicationsList({ config, publications, embedded = fals
                                             )}
                                         >
                                             <DocumentTextIcon className="h-3 w-3 mr-1.5" />
-                                            {messages.publications.abstract}
-                                        </button>
+                                            {pub.abstract ? messages.publications.abstract : messages.publications.summary}
+                                        </button> : pub.url && (
+                                            <a href={pub.url} target="_blank" rel="noopener noreferrer"
+                                                className="rounded-md bg-neutral-100 px-3 py-1 text-xs font-medium text-accent hover:underline">
+                                                {messages.publications.abstract} ↗
+                                            </a>
+                                        )}
                                         {pub.bibtex && (
                                             <button
                                                 onClick={() => setExpandedBibtexId(expandedBibtexId === pub.id ? null : pub.id)}
@@ -413,7 +366,7 @@ export default function PublicationsList({ config, publications, embedded = fals
                                             >
                                                 <div className="bg-neutral-50 dark:bg-neutral-800 rounded-lg p-4 border border-neutral-200 dark:border-neutral-700">
                                                     <p className="text-sm text-neutral-600 dark:text-neutral-500 leading-relaxed">
-                                                        {pub.abstract || messages.publications.abstractUnavailable}
+                                                        {pub.abstract || pub.summary}
                                                     </p>
                                                 </div>
                                             </motion.div>
@@ -450,6 +403,23 @@ export default function PublicationsList({ config, publications, embedded = fals
                     ))
                 )}
             </div>
+            <dialog ref={dialog} onClose={() => setPreview(null)} aria-label={preview?.title}
+                onClick={event => { if (event.target === dialog.current) dialog.current?.close(); }}
+                className="m-auto w-fit max-w-[95vw] rounded-xl bg-background text-foreground shadow-xl backdrop:bg-slate-950/80">
+                <div className="flex items-center justify-between gap-3 px-4 py-2">
+                    <a href={preview?.preview ? '/papers/' + preview.preview : undefined} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-sm text-accent">
+                        {messages.home.original} <ExternalLink size={14} />
+                    </a>
+                    <button type="button" onClick={() => dialog.current?.close()} aria-label={messages.home.close}
+                        className="cursor-pointer rounded p-2 hover:bg-neutral-100"><X size={19} /></button>
+                </div>
+                {preview?.preview && (
+                    <div className="relative h-[min(70dvh,70vw)] w-[min(94vw,1050px)] bg-white">
+                        <Image fill src={'/papers/' + preview.preview} alt={preview.title} sizes="94vw" className="object-contain" />
+                    </div>
+                )}
+            </dialog>
         </motion.div>
     );
 }

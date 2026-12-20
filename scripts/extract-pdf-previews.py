@@ -134,7 +134,7 @@ def update_bib(keys: list[str]) -> None:
         entry = match.group(1)
         field = f"  preview = {{{key}.jpg}}"
         if re.search(r"(?m)^\s*preview\s*=", entry):
-            entry = re.sub(r"(?m)^\s*preview\s*=.*$", field, entry)
+            entry = re.sub(r"(?m)^[ \t]*preview\s*=.*$", lambda m: field + ("," if m[0].rstrip().endswith(",") else ""), entry)
         else:
             if not entry.rstrip().endswith(","):
                 entry = entry.rstrip() + ","

@@ -6,6 +6,16 @@
     "email": "haotian_liu@bupt.edu.cn"
   },
   "google_scholar_url": "https://scholar.google.com/citations?user=X1kpc84AAAAJ&hl=en",
+  "patents": {
+    "inventor": "刘浩田",
+    "assignee": "北京邮电大学",
+    "teachers": ["尉志青", "冯志勇", "宋志群"],
+    "name_overrides": {
+      "王一萌": "Yimeng Wang",
+      "陈霄汉": "Xiaohan Chen",
+      "赵泉茳": "Quanjiang Zhao"
+    }
+  },
   "earliest_year": 2023,
   "trusted_affiliations": [
     "Beijing University of Posts and Telecommunications",

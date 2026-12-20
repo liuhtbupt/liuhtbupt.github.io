@@ -3,13 +3,10 @@ title = "关于我"
 
 [profile]
 research_interests = [
-  "通感一体化（ISAC）",
-  "协作感知",
-  "多频段通感一体化",
-  "多节点通感一体化",
-  "通感一体化目标级感知",
-  "通感一体化事件级感知",
-  "人工智能驱动的通感一体化"
+  "多节点协作感知",
+  "多频段信号融合",
+  "目标级与事件级感知",
+  "智能通感信号处理"
 ]
 
 [[sections]]
@@ -17,12 +14,18 @@ id = "about"
 type = "markdown"
 source = "bio.md"
 title = "个人简介"
+summary = """
+我在[北京邮电大学泛网无线通信教育部重点实验室](https://mekluwc.bupt.edu.cn/index.htm)攻读博士学位，研究**通感一体化（ISAC）**。我关注如何融合多个基站、不同频段的通信信号，估计运动目标的位置与速度，并进一步识别目标行为和事件。
+
+我入选了 2026 年中国科协青年科技人才培育工程博士生专项计划，并于 2025 年、2026 年连续两年获得博士研究生国家奖学金。
+"""
 
 [[sections]]
 id = "news"
 type = "list"
 title = "近期动态"
 source = "news.toml"
+limit = 5
 
 [[sections]]
 id = "featured_publications"

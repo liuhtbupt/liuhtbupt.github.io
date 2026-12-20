@@ -2,14 +2,12 @@ type = "about"
 title = "About"
 
 [profile]
+granted_patents = 12
 research_interests = [
-  "Integrated Sensing and Communication (ISAC)",
-  "Cooperative Sensing",
-  "Multi-Band ISAC",
-  "Multi-Node ISAC",
-  "ISAC Target-Level Sensing",
-  "ISAC Event-Level Sensing",
-  "AI-Driven ISAC"
+  "Multi-node cooperative sensing",
+  "Multi-band signal fusion",
+  "Target and event sensing",
+  "AI for ISAC"
 ]
 
 [[sections]]
@@ -17,12 +15,18 @@ id = "about"
 type = "markdown"
 source = "bio.md"
 title = "Biography"
+summary = """
+I am a Ph.D. candidate at the [Beijing University of Posts and Telecommunications](https://www.bupt.edu.cn/), working on **integrated sensing and communication (ISAC)**. I study how base stations can combine signals across locations and frequency bands to locate moving targets, estimate their velocities and infer events.
+
+I was selected for the 2026 CAST doctoral talent program and received the National Doctoral Scholarship in 2025 and 2026.
+"""
 
 [[sections]]
 id = "news"
 type = "list"
 title = "Recent News"
 source = "news.toml"
+limit = 5
 
 [[sections]]
 id = "featured_publications"
