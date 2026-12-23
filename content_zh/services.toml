@@ -1,6 +1,6 @@
 type = "card"
 title = "学术服务"
-description = "期刊审稿、会议组织和技术程序委员会服务。"
+description = "期刊与会议审稿、会议组织和技术程序委员会服务。"
 
 [[items]]
 title = "期刊审稿"
@@ -19,6 +19,14 @@ content = """
 11. npj Wireless Technology
 12. Discover Applied Sciences
 13. Wireless Networks
+"""
+
+[[items]]
+title = "会议审稿"
+level = "会议服务"
+content = """
+1. IEEE Wireless Communications and Networking Conference（WCNC 2027）
+2. [IEEE/CIC International Conference on Communications in China（ICCC 2026）](https://iccc2026.ieee-iccc.org/committees)
 """
 
 [[items]]
