@@ -6,26 +6,26 @@ description = "期刊与会议审稿、会议组织和技术程序委员会服�
 title = "期刊审稿"
 level = "期刊"
 content = """
-1. IEEE Transactions on Wireless Communications
-2. IEEE Transactions on Mobile Computing
-3. IEEE Transactions on Communications
-4. IEEE Transactions on Cognitive Communications and Networking
-5. IEEE Transactions on Vehicular Technology
-6. IEEE Internet of Things Journal
-7. IEEE Wireless Communications Letters
-8. IEEE Communications Letters
-9. IEEE Transactions on Consumer Electronics
-10. Science China Information Sciences
-11. npj Wireless Technology
-12. Discover Applied Sciences
-13. Wireless Networks
+1. [IEEE Transactions on Wireless Communications](https://www.comsoc.org/publications/journals/ieee-twc)
+2. [IEEE Transactions on Mobile Computing](https://www.computer.org/csdl/journal/tm)
+3. [IEEE Transactions on Communications](https://www.comsoc.org/publications/journals/ieee-transactions-communications)
+4. [IEEE Transactions on Cognitive Communications and Networking](https://www.comsoc.org/publications/journals/ieee-transactions-cognitive-communications-and-networking)
+5. [IEEE Transactions on Vehicular Technology](https://vtsociety.org/publication/ieee-transactions-vehicular-technology)
+6. [IEEE Internet of Things Journal](https://ieee-iotj.org/)
+7. [IEEE Wireless Communications Letters](https://www.comsoc.org/publications/journals/ieee-wireless-communications-letters)
+8. [IEEE Communications Letters](https://www.comsoc.org/publications/journals/ieee-communications-letters)
+9. [IEEE Transactions on Consumer Electronics](https://ctsoc.ieee.org/publications/ieee-transactions-on-consumer-electronics.html)
+10. [Science China Information Sciences](https://link.springer.com/journal/11432)
+11. [npj Wireless Technology](https://www.nature.com/npjwireltech/)
+12. [Discover Applied Sciences](https://link.springer.com/journal/42452)
+13. [Wireless Networks](https://link.springer.com/journal/11276)
 """
 
 [[items]]
 title = "会议审稿"
 level = "会议服务"
 content = """
-1. IEEE Wireless Communications and Networking Conference（WCNC 2027）
+1. [IEEE Wireless Communications and Networking Conference（WCNC 2027）](https://www.comsoc.org/conferences-events/ieee-wireless-communications-and-networking-conference-2027)
 2. [IEEE/CIC International Conference on Communications in China（ICCC 2026）](https://iccc2026.ieee-iccc.org/committees)
 """
 
