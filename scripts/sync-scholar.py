@@ -1,4 +1,4 @@
-"""核对 Google Scholar 引用与 Google Patents 中国专利。默认预览，--apply 写入网站。"""
+"""核对论文引用和中国专利。默认预览，--apply 写入网站，--menu 可添加学术服务。"""
 import argparse
 import datetime as dt
 import json
@@ -10,7 +10,7 @@ import socket
 import sys
 import time
 import unicodedata
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -427,8 +427,122 @@ def write_changes(changes):
             temp.unlink(missing_ok=True)
 
 
+SERVICE_FILES = {'zh': 'content_zh/services.toml', 'en': 'content/services.toml'}
+SERVICE_ROLES = {
+    '1': {'zh': '期刊审稿', 'en': 'Journal Reviewer'},
+    '2': {'zh': '会议审稿', 'en': 'Conference Reviewer'},
+    '3': {'zh': 'TPC Member', 'en': 'Technical Program Committee Member'},
+    '4': {'zh': 'Workshop Co-Chair', 'en': 'Workshop Co-Chair'},
+}
+
+
+def service_keys(text):
+    # Compare visible names, including a conference abbreviation with its year.
+    link = re.fullmatch(r'\[(.+)\]\(.+\)', text)
+    name = unicodedata.normalize('NFKC', link[1] if link else text)
+    keys = {normalize(name)}
+    for short in re.findall(r'\(([^()]*\b(?:19|20)\d\d)\)', name):
+        if re.search('[a-zA-Z]', short):
+            keys.add(normalize(short))
+    for key in list(keys):
+        if re.fullmatch(r'ieee[a-z]+(?:19|20)\d\d', key):
+            keys.add(key[4:])
+    return keys
+
+
+def service_changes(role, english, chinese='', url=''):
+    import tomlkit
+
+    names = {'en': english.strip(), 'zh': chinese.strip() or english.strip()}
+    if role not in SERVICE_ROLES or any(not normalize(n) or re.search(r'[\[\]<>\\\x00-\x1f]', n) for n in names.values()):
+        raise ValueError('请选有效类别，填写单行纯文本名称，链接请单独填写。')
+    url = url.strip()
+    if url:
+        parts = urlsplit(url)
+        if (parts.scheme not in ('https', 'http') or not parts.hostname or parts.username is not None
+                or re.search(r'[\s<>\\\x00-\x1f]', url)):
+            raise ValueError('请填写完整的公开 http 或 https 网址，也可以留空。')
+        url = quote(url, safe=":/?#[]@!$&'*+,;=%~-._")
+
+    changes, positions = {}, []
+    for lang, filename in SERVICE_FILES.items():
+        path = ROOT / filename
+        original = path.read_bytes().decode('utf-8')
+        title = SERVICE_ROLES[role][lang]
+        try:
+            doc = tomlkit.parse(original.replace('\r\n', '\n'))
+        except tomlkit.exceptions.ParseError as error:
+            raise ValueError(f'{filename} 格式错误，请先检查。') from error
+        items = doc.get('items')
+        if not isinstance(items, tomlkit.items.AoT):
+            raise ValueError(f'{filename} 缺少学术服务列表。')
+        matches = [item for item in items if item.get('title') == title]
+        create_group = not matches and role == '2'
+        if create_group:
+            item = tomlkit.table()
+            item['title'] = title
+            item['level'] = '会议服务' if lang == 'zh' else 'Conference Service'
+            items.insert(1, item)
+            if doc.get('description') == '期刊审稿、会议组织和技术程序委员会服务。':
+                doc['description'] = '期刊与会议审稿、会议组织和技术程序委员会服务。'
+        elif len(matches) == 1:
+            item = matches[0]
+        else:
+            raise ValueError(f'{filename} 中的 {title} 分组缺失或重复，请先核对。')
+        existing = item.get('content', '').rstrip()
+        lines = existing.splitlines()
+        keys = service_keys(names[lang])
+        for i, line in enumerate(lines, 1):
+            row = re.fullmatch(r'(\d+)\.\s+(.+)', line)
+            if not row or int(row[1]) != i:
+                raise ValueError(f'请检查 {filename} 中 {title} 的第 {i} 行编号。')
+            if keys & service_keys(row[2]):
+                raise ValueError(f'{title} 已有这项服务，未重复添加。原记录为 {line}')
+        positions.append(len(lines) + 1)
+        label = f'[{names[lang]}]({url})' if url else names[lang]
+        lines.append(f'{positions[-1]}. {label}')
+        content = '\n'.join(lines) + '\n'
+        # TOML strips the first newline after the opening triple quote.
+        item['content'] = tomlkit.string('\n' + content, multiline=True)
+        if create_group:
+            item.add(tomlkit.nl())
+        value = tomlkit.dumps(doc)
+        parsed = tomlkit.parse(value)
+        if [entry.get('content') for entry in parsed['items'] if entry.get('title') == title] != [content]:
+            raise ValueError(f'{filename} 写入前校验失败。')
+        changes[path] = value.replace('\n', '\r\n') if '\r\n' in original else value
+    if positions[0] != positions[1]:
+        raise ValueError('中英文分组已有条数不一致，请先核对两份 services.toml。')
+    return changes
+
+
+def add_service():
+    print('新增学术服务（只写入本地）\n1  期刊审稿\n2  会议审稿\n3  TPC 成员\n4  Workshop 联合主席\n0  取消')
+    role = input('请选择服务类别：').strip()
+    if role in ('', '0'):
+        return
+    if role not in SERVICE_ROLES:
+        raise ValueError('请选择 1 至 4。')
+    prompt = '期刊英文名' if role == '1' else '会议英文名或简称（请包含年份）'
+    english = input(prompt + '，直接回车取消：').strip()
+    if not english:
+        return
+    chinese = input('中文页面显示名称（回车沿用英文）：').strip() or english
+    url = input('公开官网链接（可留空，请勿粘贴私人审稿邀请链接）：').strip()
+    changes = service_changes(role, english, chinese, url)
+    print(f"中文 · {SERVICE_ROLES[role]['zh']} · {chinese}")
+    print(f"英文 · {SERVICE_ROLES[role]['en']} · {english}")
+    if url:
+        print(url)
+    if input('确认写入中英文页面？输入 Y 确认，回车取消：').strip().lower() != 'y':
+        print('已取消，未修改文件。')
+        return
+    write_changes(changes)
+    print('中英文服务已保存到本地。再次运行选 5 可检查并发布。')
+
+
 SYNC_FILES = ['content/publications.bib', 'content/scholar.json',
-              'content/patents.toml', 'content_zh/patents.toml']
+              'content/patents.toml', 'content_zh/patents.toml', *SERVICE_FILES.values()]
 
 
 def git(*args):
@@ -486,6 +600,8 @@ def publish_data(release=False):
     if new:
         git('add', '--', *new)
     title = '更新学术主页和研究成果' if release else '同步 Google Scholar 与专利数据'
+    if not release and set(changed).intersection(SERVICE_FILES.values()):
+        title = '更新学术服务' if set(changed) <= set(SERVICE_FILES.values()) else '更新学术服务与研究成果数据'
     git('commit', '--only', '-m', title, '--', *changed)
     try:
         git('push', 'origin', 'main')
@@ -497,10 +613,14 @@ def publish_data(release=False):
 def menu():
     print('学术主页维护工具\n1  更新论文引用、学术指标和专利（默认，仅本地）'
           '\n2  只更新论文引用和学术指标\n3  只更新专利\n4  预览变化，不改网站'
-          '\n5  检查并发布本地同步数据到 GitHub\n6  从已保存的 Scholar 网页更新'
-          '\n7  发布整版网站（含页面改版，先核对文件清单）\n0  退出')
+          '\n5  检查并发布同步数据和学术服务到 GitHub\n6  从已保存的 Scholar 网页更新'
+          '\n7  发布整版网站（含页面改版，先核对文件清单）'
+          '\n8  新增学术服务（中英文同步）\n0  退出')
     choice = input('请选择：').strip() or '1'
     if choice == '0':
+        return
+    if choice == '8':
+        add_service()
         return
     if choice in ('5', '7'):
         publish_data(release=choice == '7')
